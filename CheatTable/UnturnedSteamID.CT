@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="45">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>16</ID>
+      <Description>"pointerscan result"</Description>
+      <ShowAsSigned>0</ShowAsSigned>
+      <VariableType>String</VariableType>
+      <Length>17</Length>
+      <Unicode>0</Unicode>
+      <CodePage>0</CodePage>
+      <ZeroTerminate>1</ZeroTerminate>
+      <Address>"vstdlib_s64.dll"+0006D088</Address>
+      <Offsets>
+        <Offset>48</Offset>
+        <Offset>98</Offset>
+        <Offset>28</Offset>
+        <Offset>8</Offset>
+        <Offset>7C0</Offset>
+        <Offset>70</Offset>
+        <Offset>A8</Offset>
+      </Offsets>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>22</ID>
+      <Description>"pointerscan result"</Description>
+      <ShowAsSigned>0</ShowAsSigned>
+      <VariableType>String</VariableType>
+      <Length>17</Length>
+      <Unicode>0</Unicode>
+      <CodePage>0</CodePage>
+      <ZeroTerminate>1</ZeroTerminate>
+      <Address>"vstdlib_s64.dll"+0006D088</Address>
+      <Offsets>
+        <Offset>28</Offset>
+        <Offset>A0</Offset>
+        <Offset>10</Offset>
+        <Offset>8</Offset>
+        <Offset>7C0</Offset>
+        <Offset>20</Offset>
+        <Offset>B8</Offset>
+      </Offsets>
+    </CheatEntry>
+  </CheatEntries>
+  <UserdefinedSymbols/>
+</CheatTable>
