@@ -110,13 +110,10 @@ namespace ProcessReader {
 		_isProcessRunning = FindProcessID(processName);
 		if (!isProcessRunning and _isProcessRunning) {
 			isStateChanged = true;
-			std::cout << "[I] Game launched" << std::endl;
-			std::wcout << "Process ID for " << processName << " : "; std::cout << PID << std::endl;
 		}
 		else {
 			if (isProcessRunning and !_isProcessRunning) {
 				isStateChanged = true;
-				std::cout << "[I] Game closed" << std::endl;
 			}
 			else isStateChanged = false;
 		}
@@ -126,7 +123,7 @@ namespace ProcessReader {
 
 	DWORD64 GetBaseAddr(const wchar_t* moduleName) {
 		DWORD64 moduleBaseAddr = FindModuleBaseAddress(moduleName);
-		std::wcout << "Module base address for " << moduleName << " : " << std::hex << moduleBaseAddr << std::endl;
+		std::wcout << "[D] Module base address for " << moduleName << " : " << std::hex << moduleBaseAddr << std::endl;
 
 		return moduleBaseAddr;
 	}
@@ -699,6 +696,10 @@ INT APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE, PSTR cmd_line, INT cmd_show
 
 		if (ProcessReader::isProcessRunning) {
 			if (ProcessReader::isStateChanged) {
+				std::cout << "[I] Game launched" << std::endl;
+				std::wcout << "[D] Process ID for " << ProcessReader::processName << " : "; std::cout << ProcessReader::PID << std::endl;
+				std::cout << "[I] Waiting for the game load ..." << std::endl;
+				Sleep(5000); //wait initialization
 				PlayersUpdater::Init(ProcessReader::PID, ProcessReader::GetBaseAddr(L"UnityPlayer.dll"));
 				ESPRender::Init(hInstance, ProcessReader::PID, ProcessReader::GetBaseAddr(L"UnityPlayer.dll"));
 			}
@@ -706,6 +707,7 @@ INT APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE, PSTR cmd_line, INT cmd_show
 			ESPRender::Draw(PlayersUpdater::playersVector, PlayersUpdater::playersNumber);
 		}
 		if (ProcessReader::isStateChanged and !ProcessReader::isProcessRunning) {
+			std::cout << "[I] Game closed" << std::endl;
 			ESPRender::DeInit();
 		}
 		ProcessReader::Refresh();
