@@ -1,4 +1,18 @@
-video/
+# Build output
+.vs/
+build/
+x64/
+*.exe
+*.pdb
+*.obj
+*.ilk
+*.idb
+*.tlog
+*.vcxproj.user
+
+# Game files: never commit
+*.dll
+
+# Cheat Engine pointer scans, videos
 CheatTable/PTS/
-visualStudio/.vs/
-visualStudio/build
+video/

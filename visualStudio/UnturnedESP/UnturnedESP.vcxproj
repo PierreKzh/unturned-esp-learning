@@ -73,12 +73,10 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)build\</OutDir>
     <IntDir>$(SolutionDir)build\intermediates\</IntDir>
-    <IncludePath>C:\Users\user\Desktop\UnturnedESP\UnturnedESP\external\imgui-1.91.9\backends;C:\Users\user\Desktop\UnturnedESP\UnturnedESP\external\imgui-1.91.9;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)build\</OutDir>
     <IntDir>$(SolutionDir)build\intermediates\</IntDir>
-    <IncludePath>C:\Users\user\Desktop\UnturnedESP\UnturnedESP\external\imgui-1.91.9\backends;C:\Users\user\Desktop\UnturnedESP\UnturnedESP\external\imgui-1.91.9;$(IncludePath)</IncludePath>
     <TargetName>utn2dh</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
