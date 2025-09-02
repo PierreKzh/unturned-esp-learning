@@ -24,17 +24,19 @@ T ReadMemoryFromOffset(DWORD PID, DWORD64 Address, DWORD64* offsets, size_t offs
 	DWORD64 currentBaseAddr = Address;
 	HANDLE hProcess;
 	T value;
+	bool rpm_return;
 
 	hProcess = OpenProcess(PROCESS_ALL_ACCESS, 0, PID);
 
 	for (size_t i = 0; i < offsetsNumber; i++) {
 		if (i == offsetsNumber - 1) {
-			ReadProcessMemory(hProcess, (LPCVOID)(currentBaseAddr + offsets[i]), &value, sizeof(T), nullptr);
+			rpm_return = ReadProcessMemory(hProcess, (LPCVOID)(currentBaseAddr + offsets[i]), &value, sizeof(T), nullptr);
 		}
 		else {
-			ReadProcessMemory(hProcess, (LPCVOID)(currentBaseAddr + offsets[i]), &currentResultAddr, sizeof(DWORD64), nullptr);
+			rpm_return = ReadProcessMemory(hProcess, (LPCVOID)(currentBaseAddr + offsets[i]), &currentResultAddr, sizeof(DWORD64), nullptr);
 			//std::cout << std::hex << currentBaseAddr << " + " << std::hex << offsets[i] << " = " << std::hex << currentResultAddr << std::endl;
 		}
+		if (!rpm_return) std::cerr << "[E] Error reading memory (code: " << GetLastError() << ")" << std::endl;
 		currentBaseAddr = currentResultAddr;
 	}
 
@@ -234,7 +236,7 @@ namespace ESPRender {
 	std::array<char, 17> myPlayerSteamID{};
 	int myPlayerNumber;
 
-	void Init(HINSTANCE hInstance, DWORD _PID, DWORD64 _moduleBaseAddr);
+	bool Init(HINSTANCE hInstance, DWORD _PID, DWORD64 _moduleBaseAddr);
 	LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 	void FollowGame(HWND overlay);
 	void BuildWindow(HINSTANCE hInstance);
@@ -244,7 +246,7 @@ namespace ESPRender {
 	void Draw(std::vector<Player> _playersVector, int _playersNumber);
 	void FindMyPlayerNumber();
 
-	void Init(HINSTANCE hInstance, DWORD _PID, DWORD64 _moduleBaseAddr) {
+	bool Init(HINSTANCE hInstance, DWORD _PID, DWORD64 _moduleBaseAddr) {
 		PID = _PID;
 		moduleBaseAddr = _moduleBaseAddr;
 		isRenderRunning = true;
@@ -256,7 +258,21 @@ namespace ESPRender {
 		std::wcout << "[I] Window created" << std::endl;
 
 		myPlayerSteamID = ReadMemoryFromOffset<std::array<char, 17>>(PID, ProcessReader::GetBaseAddr(L"vstdlib_s64.dll"), myPlayerSteamIDOffsets, 8);
-		//std::cout << myPlayerSteamID.data() << std::endl;
+
+		// array to DWORD64
+		std::string str_myPlayerSteamID(myPlayerSteamID.data());
+		try {
+			uint64_t uint64_myPlayerSteamID = std::stoull(str_myPlayerSteamID);
+			std::cout << "[D] My Steam ID : " << uint64_myPlayerSteamID << std::endl;
+		}
+		catch (const std::exception& e) {
+			std::cout << "[E] Convert failed, brute value : " << str_myPlayerSteamID << " | Error : " << e.what() << std::endl;
+			std::system("pause");  // affiche "Press any key to continue..."
+			IS_RUNNING = false; // stop App
+			return 0;
+		}
+
+		return 1;
 	}
 
 	void DeInit() {
@@ -699,9 +715,9 @@ INT APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE, PSTR cmd_line, INT cmd_show
 				std::cout << "[I] Game launched" << std::endl;
 				std::wcout << "[D] Process ID for " << ProcessReader::processName << " : "; std::cout << ProcessReader::PID << std::endl;
 				std::cout << "[I] Waiting for the game load ..." << std::endl;
-				Sleep(5000); //wait initialization
+				Sleep(60000); //wait initialization
 				PlayersUpdater::Init(ProcessReader::PID, ProcessReader::GetBaseAddr(L"UnityPlayer.dll"));
-				ESPRender::Init(hInstance, ProcessReader::PID, ProcessReader::GetBaseAddr(L"UnityPlayer.dll"));
+				if (ESPRender::Init(hInstance, ProcessReader::PID, ProcessReader::GetBaseAddr(L"UnityPlayer.dll"))) std::cout << "[I] Game loaded" << std::endl;
 			}
 			PlayersUpdater::Update();
 			ESPRender::Draw(PlayersUpdater::playersVector, PlayersUpdater::playersNumber);
